@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio of Lavanya Kandula, final-year B.Tech student in AI, Data Science and Software Development.">
+  <title>Lavanya Kandula | Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Playfair Display = formal headlines, Inter = clean body text -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Start downloading the 3D libraries early so the page opens faster -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.min.js">
+
+  <!-- GSAP + ScrollTrigger (animation libraries) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Import map: lets script.js import Three.js and the VRM loader -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.min.js"
+      }
+    }
+  </script>
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#about">Skip to content</a>
+
+  <!-- Colourful background (colours change as you scroll) -->
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  </div>
+
+  <!-- One fixed 3D canvas: the character lives here -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="logo" href="#home">Lavanya</a>
+    <nav aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Voice controls: the voice only starts when the visitor clicks -->
+  <div class="voice" role="group" aria-label="Voice introduction controls">
+    <button id="playBtn" class="vbtn primary" type="button" disabled>Loading…</button>
+    <button id="muteBtn" class="vbtn round" type="button" aria-pressed="false" aria-label="Mute voice">🔊</button>
+  </div>
+
+  <main>
+    <!-- 1. HOME -->
+    <section id="home" class="scene text-left" data-scene="home">
+      <div class="content">
+        <h1>
+          <span class="line"><span>Hi, I’m</span></span>
+          <span class="line"><span><em>Lavanya.</em></span></span>
+        </h1>
+        <p class="sub">AI &amp; Data Science | Software Development</p>
+        <p class="lead">Hi, I’m Lavanya! I’m a final-year B.Tech student passionate about Artificial Intelligence, Data Science and Software Development. I enjoy learning new technologies and creating practical projects.</p>
+        <div class="actions">
+          <a class="float-btn primary" href="#projects" data-depth="14">View Projects</a>
+          <a class="float-btn" href="#contact" data-depth="22">Contact Me</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT -->
+    <section id="about" class="scene text-right" data-scene="about">
+      <div class="content glass reveal">
+        <h2>About me</h2>
+        <p>My work so far spans three areas:</p>
+        <ul class="areas">
+          <li><b>Machine Learning:</b> predicting customer churn with Python, Pandas and NumPy</li>
+          <li><b>Web Applications:</b> a timetable system built with Flask and MySQL</li>
+          <li><b>Interactive Web:</b> an animation website built with HTML, CSS, JavaScript and Canvas</li>
+        </ul>
+        <p>The full details are in the Projects section below.</p>
+      </div>
+    </section>
+
+    <!-- 3. SKILLS -->
+    <section id="skills" class="scene text-left" data-scene="skills">
+      <div class="content reveal">
+        <h2>Skills</h2>
+        <ul class="chips">
+          <li data-depth="10">Python</li><li data-depth="18">SQL</li>
+          <li data-depth="12">Machine Learning</li><li data-depth="20">Data Science</li>
+          <li data-depth="14">HTML</li><li data-depth="22">CSS</li>
+          <li data-depth="10">JavaScript</li><li data-depth="16">Database Management</li>
+          <li data-depth="20">Git &amp; GitHub</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. PROJECTS -->
+    <section id="projects" class="scene text-right" data-scene="projects">
+      <div class="content wide reveal">
+        <h2>Projects</h2>
+        <div class="cards">
+          <article class="glass card" data-depth="8">
+            <h3>Customer Churn Prediction</h3>
+            <p>A machine learning project that predicts whether customers are likely to leave a service.</p>
+            <p class="tech">Python, Pandas, NumPy, Machine Learning</p>
+          </article>
+          <article class="glass card" data-depth="14">
+            <h3>Automatic Timetable System</h3>
+            <p>A web-based timetable management system for managing faculty, classrooms, subjects and time slots.</p>
+            <p class="tech">Python, Flask, MySQL, HTML, CSS, JavaScript</p>
+          </article>
+          <article class="glass card" data-depth="10">
+            <h3>Krishna Animation Website</h3>
+            <p>An interactive animation website created using web technologies.</p>
+            <p class="tech">HTML, CSS, JavaScript, Canvas</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EDUCATION (add your college details) -->
+    <section id="education" class="scene text-left" data-scene="education">
+      <div class="content glass reveal">
+        <h2>Education</h2>
+        <dl class="facts">
+          <div><dt>Degree</dt><dd>B.Tech</dd></div>
+          <div><dt>Year</dt><dd>Final year</dd></div>
+          <div><dt>College</dt><dd class="todo">Add your college name</dd></div>
+          <div><dt>Graduation</dt><dd class="todo">Add your graduation year</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT (replace the placeholder links) -->
+    <section id="contact" class="scene text-right" data-scene="contact">
+      <div class="content reveal">
+        <h2>Let’s connect</h2>
+        <ul class="links">
+          <li><a class="float-btn" data-depth="12" href="mailto:your.email@example.com">Email</a></li>
+          <li><a class="float-btn" data-depth="18" href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a class="float-btn" data-depth="14" href="https://github.com/your-username" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+        <p class="ask-title">Or ask me something:</p>
+        <div class="ask" role="group" aria-label="Ask Lavanya a question">
+          <button class="ask-btn" type="button" data-ask="interests">Your interests</button>
+          <button class="ask-btn" type="button" data-ask="skills">Your skills</button>
+          <button class="ask-btn" type="button" data-ask="projects">Your projects</button>
+          <button class="ask-btn" type="button" data-ask="education">Your education</button>
+          <button class="ask-btn" type="button" data-ask="bye">Say goodbye</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
