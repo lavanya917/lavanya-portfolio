@@ -5,7 +5,11 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 gsap.registerPlugin(ScrollTrigger);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = () => innerWidth < 900;
-let pixelRatio = Math.min(devicePixelRatio, 1.5);   // sharper than 1.5 costs a lot of speed and is hard to notice
+// Layout modes: "portrait" = phone/tablet held upright (character in the top half, text below it).
+// Otherwise (laptop, tablet or phone on its side) she stands beside the text.
+const isPortrait = () => matchMedia('(max-width: 899px) and (orientation: portrait)').matches;
+const charScale = () => (isPortrait() ? 0.7 : isMobile() ? 0.85 : 1);
+let pixelRatio = Math.min(devicePixelRatio, innerWidth < 900 ? 1.25 : 1.5);   // sharper than 1.5 costs a lot of speed and is hard to notice
 const MODEL_URLS = ['assets/models/lavanya.vrm', '../assets/models/lavanya.vrm'];   // tries each path in order
 
 // The voice button stays disabled ("Loading…") until the character is ready, so the intro never starts while the page is busy
@@ -32,7 +36,7 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera.position.set(0, 0.2, 11);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2470, 0.95));
 const key = new THREE.DirectionalLight(0xfff1e0, 1.5); key.position.set(3, 5, 5); scene.add(key);
-const rim = new THREE.PointLight(0xf2c98a, 50, 25); rim.position.set(-4, 2, -3); scene.add(rim);
+const rim = new THREE.PointLight(0xf2c98a, 50, 25);    rim.position.set(-4, 2, -3); scene.add(rim);
 
 /* =========================================================
    2. CHARACTER (VRM): she always stays on the RIGHT side
@@ -66,7 +70,7 @@ function onModelLoaded(gltf) {
   ['left', 'right'].forEach((sd) => {
     const upper = vrm.humanoid.getNormalizedBoneNode(sd + 'UpperArm');
     const lower = vrm.humanoid.getNormalizedBoneNode(sd + 'LowerArm');
-    const hand = vrm.humanoid.getNormalizedBoneNode(sd + 'Hand');
+    const hand  = vrm.humanoid.getNormalizedBoneNode(sd + 'Hand');
     if (upper && lower && hand) {
       const d0u = lower.position.clone().normalize(), d0f = hand.position.clone().normalize();
       arm[sd] = { upper, lower, d0u, d0f, side: Math.sign(d0u.x) || 1 };   // side: which way is "outward" for this arm
@@ -103,23 +107,23 @@ loadModel();
 // ARM SHAPES. Each shape gives two directions as [outward, up, forward]:
 //   u = where the upper arm points (shoulder to elbow), f = where the forearm points (elbow to hand)
 const D = {
-  down: { u: [0.12, -1, 0.05], f: [0.1, -1, 0.3] },       // relaxed, hanging by her side
-  ready: { u: [0.45, -0.75, 0.45], f: [0.15, 0.05, 1] },      // presenting stance: forearm forward
-  wave: { u: [0.8, 0.3, 0.4], f: [0.2, 1, 0.25] },       // elbow out, forearm up
-  open: { u: [0.55, -0.4, 0.55], f: [0.8, 0.15, 0.55] },    // open hand toward the content
-  point: { u: [0.75, 0.05, 0.6], f: [0.8, 0.1, 0.55] },     // arm nearly straight, toward the content
-  explain: { u: [0.5, -0.55, 0.5], f: [0.55, 0.3, 0.7] },
-  present: { u: [0.4, -0.6, 0.6], f: [0.25, 0.15, 1] },      // hand forward, palm up
-  welcome: { u: [0.7, -0.3, 0.4], f: [0.7, 0.3, 0.55] },     // arms open wide
+  down:    { u: [0.12, -1, 0.05],    f: [0.1, -1, 0.3] },       // relaxed, hanging by her side
+  ready:   { u: [0.45, -0.75, 0.45], f: [0.15, 0.05, 1] },      // presenting stance: forearm forward
+  wave:    { u: [0.8, 0.3, 0.4],     f: [0.2, 1, 0.25] },       // elbow out, forearm up
+  open:    { u: [0.55, -0.4, 0.55],  f: [0.8, 0.15, 0.55] },    // open hand toward the content
+  point:   { u: [0.75, 0.05, 0.6],   f: [0.8, 0.1, 0.55] },     // arm nearly straight, toward the content
+  explain: { u: [0.5, -0.55, 0.5],   f: [0.55, 0.3, 0.7] },
+  present: { u: [0.4, -0.6, 0.6],    f: [0.25, 0.15, 1] },      // hand forward, palm up
+  welcome: { u: [0.7, -0.3, 0.4],    f: [0.7, 0.3, 0.55] },     // arms open wide
 };
 // near = the arm on the text's side, far = the other arm
 const GESTURES = {
-  rest: { near: 'ready', far: 'ready' },
-  wave: { near: 'down', far: 'wave', wave: 1 },            // she waves with the arm away from the text
-  open: { near: 'open', far: 'down' },
-  point: { near: 'point', far: 'down', pt: 1 },
+  rest:    { near: 'ready',   far: 'ready' },
+  wave:    { near: 'down',    far: 'wave', wave: 1 },            // she waves with the arm away from the text
+  open:    { near: 'open',    far: 'down' },
+  point:   { near: 'point',   far: 'down', pt: 1 },
   explain: { near: 'explain', far: 'down' },
-  both: { near: 'present', far: 'present' },
+  both:    { near: 'present', far: 'present' },
   welcome: { near: 'welcome', far: 'welcome' },
   present: { near: 'present', far: 'present' },
 };
@@ -144,12 +148,12 @@ const pose = { sx: 1, scale: 1, rise: -6, ...gesture('wave', 1) };
 
 // ZIGZAG: she switches sides every section, always opposite the text
 const scenes = {
-  home: { sx: 1, g: 'wave' },
-  about: { sx: -1, g: 'open' },
-  skills: { sx: 1, g: 'point' },
-  projects: { sx: -1, g: 'both' },
-  education: { sx: 1, g: 'explain' },
-  contact: { sx: -1, g: 'welcome' },
+  home:      { sx:  1, g: 'wave' },
+  about:     { sx: -1, g: 'open' },
+  skills:    { sx:  1, g: 'point' },
+  projects:  { sx: -1, g: 'both' },
+  education: { sx:  1, g: 'explain' },
+  contact:   { sx: -1, g: 'welcome' },
 };
 const backgrounds = {
   home: ['#0a0f2c', '#2b1d72'], about: ['#0c1a3d', '#0f5d73'], skills: ['#160f45', '#4b2a8f'],
@@ -171,7 +175,7 @@ let currentScene = 'home';
 function goScene(name, calm = false) {
   const sc = scenes[name];
   const a = gesture(name === 'home' && calm ? 'rest' : sc.g, sc.sx);
-  gsap.to(pose, { scale: isMobile() ? 0.7 : 1, ...a, duration: 1.4, ease: 'power3.inOut', overwrite: true });
+  gsap.to(pose, { scale: charScale(), ...a, duration: 1.4, ease: 'power3.inOut', overwrite: true });
   if (name === 'home' && !calm) gsap.delayedCall(4.5, () => { if (currentScene === 'home' && !voiceOn) gsap.to(pose, { ...gesture('rest', 1), duration: 1.4, ease: 'power2.inOut' }); });
 }
 
@@ -193,11 +197,11 @@ const narration = {
   ],
   skills: [
     { text: 'These are my technical skills.', el: '#skills h2' },
-    { text: 'Python and SQL.', el: '#skills li:nth-child(1), #skills li:nth-child(2)' },
+    { text: 'Python and SQL.',                  el: '#skills li:nth-child(1), #skills li:nth-child(2)' },
     { text: 'Machine Learning and Data Science.', el: '#skills li:nth-child(3), #skills li:nth-child(4)' },
-    { text: 'HTML, CSS and JavaScript.', el: '#skills li:nth-child(5), #skills li:nth-child(6), #skills li:nth-child(7)' },
-    { text: 'Database Management.', el: '#skills li:nth-child(8)' },
-    { text: 'And Git and GitHub.', el: '#skills li:nth-child(9)' },
+    { text: 'HTML, CSS and JavaScript.',        el: '#skills li:nth-child(5), #skills li:nth-child(6), #skills li:nth-child(7)' },
+    { text: 'Database Management.',             el: '#skills li:nth-child(8)' },
+    { text: 'And Git and GitHub.',              el: '#skills li:nth-child(9)' },
   ],
   projects: [
     { text: 'Here are three of my projects.', el: '#projects h2', g: 'both' },
@@ -223,7 +227,7 @@ const playBtn = document.getElementById('playBtn');
 const muteBtn = document.getElementById('muteBtn');
 speechSynthesis?.getVoices();                      // wakes up the voice list
 // Subtitles are switched off: this silent stand-in keeps the rest of the code working
-const caption = { textContent: '', classList: { add() { }, remove() { } } };
+const caption = { textContent: '', classList: { add() {}, remove() {} } };
 const talk = { on: false, vowel: 'aa', lastBoundary: 0, amp: 0 };
 let voiceOn = false, introRunning = false, muted = false;
 let queue = [], qi = 0, queueDone = null, runId = 0, narrateTimer = 0;
@@ -235,7 +239,7 @@ function pickVoice() {
   const en = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
   const local = en.filter((v) => v.localService);                   // voices installed on the device start instantly
   const prefs = [/(aria|jenny|neerja|sonia|libby)/i, /google uk english female/i,
-    /samantha|karen|tessa|moira|serena|zira|heera|veena|susan|hazel|catherine/i, /female/i];
+                 /samantha|karen|tessa|moira|serena|zira|heera|veena|susan|hazel|catherine/i, /female/i];
   for (const list of [local, en]) for (const re of prefs) { const v = list.find((x) => re.test(x.name)); if (v) return v; }
   return local[0] || en[0] || null;
 }
@@ -335,10 +339,10 @@ muteBtn.addEventListener('click', () => {
 // INTERACTIVE ENDING: the "ask me" buttons make her answer (using only your own details)
 const answers = {
   interests: [{ text: "I'm interested in Artificial Intelligence, Machine Learning, Data Science and Software Development.", g: 'open' }],
-  skills: [{ text: 'My skills are Python, SQL, Machine Learning, Data Science, HTML, CSS, JavaScript, Database Management, and Git and GitHub.', g: 'present' }],
-  projects: [{ text: "I've built a Customer Churn Prediction project, an Automatic Timetable System, and a Krishna Animation Website.", g: 'both' }],
+  skills:    [{ text: 'My skills are Python, SQL, Machine Learning, Data Science, HTML, CSS, JavaScript, Database Management, and Git and GitHub.', g: 'present' }],
+  projects:  [{ text: "I've built a Customer Churn Prediction project, an Automatic Timetable System, and a Krishna Animation Website.", g: 'both' }],
   education: [{ text: "I'm a final-year B.Tech student.", g: 'explain' }],
-  bye: [{ text: "Thank you for visiting my portfolio. Let's connect!", g: 'wave' }],
+  bye:       [{ text: "Thank you for visiting my portfolio. Let's connect!", g: 'wave' }],
 };
 document.querySelectorAll('[data-ask]').forEach((btn) => btn.addEventListener('click', () => {
   introRunning = false; clearTimeout(narrateTimer);
@@ -427,7 +431,6 @@ function resize() {
 }
 addEventListener('resize', () => { resize(); measure(); goScene(currentScene, true); ScrollTrigger.refresh(); });
 resize();
-canvas.style.opacity = isMobile() ? 0.5 : 1;
 goScene('home');
 
 // FOLLOW THE SCROLL: remember where each section is, so she can glide between sides as you scroll
@@ -486,15 +489,17 @@ function animate() {
   // She glides to the other side as the page scrolls, and walks while she moves
   const before = pose.sx;
   pose.sx = ease(pose.sx, scrollSx(), 0.12);
-  walk = isMobile() ? 0 : ease(walk, Math.min(1, (Math.abs(pose.sx - before) / Math.max(delta, 0.001)) * 1.5), 0.15);
-  const px = isMobile() ? 0 : pose.sx * 2.8;
+  walk = isPortrait() ? 0 : ease(walk, Math.min(1, (Math.abs(pose.sx - before) / Math.max(delta, 0.001)) * 1.5), 0.15);
+  const portrait = isPortrait();
+  const px = portrait ? 0 : pose.sx * 2.8;
+  const baseY = portrait ? 0.1 + 2.5 * pose.scale : -0.2;          // on an upright phone she stands in the top half
   const dir = -pose.sx;                                               // direction of the text from her (-1 = screen left)
-  const turn = isMobile() ? 0.3 : 0.6;                               // body turns toward the text
+  const turn = portrait ? 0.3 : 0.6;                               // body turns toward the text
   const goingRight = pose.sx > before ? 1 : -1;
-  girl.position.set(px, -0.2 + pose.rise + Math.sin(t * 1.4) * 0.03 * (1 - walk) + Math.abs(Math.sin(time * 8)) * 0.07 * walk, 0);
+  girl.position.set(px, baseY + pose.rise + Math.sin(t * 1.4) * 0.03 * (1 - walk) + Math.abs(Math.sin(time * 8)) * 0.07 * walk, 0);
   girl.scale.setScalar(pose.scale);
   girl.rotation.y = ease(girl.rotation.y, (dir * turn + mouse.x * 0.15) * (1 - walk) + goingRight * 0.9 * walk, 0.08);
-  shadow.position.set(px, -2.9 * pose.scale + Math.min(pose.rise, 0) * 0.2, 0);
+  shadow.position.set(px, baseY - 2.7 * pose.scale + Math.min(pose.rise, 0) * 0.2, 0);
   shadow.scale.setScalar(pose.scale);
 
   if (vrm) {
@@ -502,17 +507,17 @@ function animate() {
     if (!reduceMotion) {                                            // idle breathing + sway
       bones.spine.rotation.x = Math.sin(t * 1.3) * 0.012;
       bones.chest.rotation.x = Math.sin(t * 1.3 + 0.4) * 0.018;
-      bones.hips.rotation.z = Math.sin(t * 0.8) * 0.012;
+      bones.hips.rotation.z  = Math.sin(t * 0.8) * 0.012;
     }
     // LEGS: a gentle walking swing while she glides across
     if (bones.leftUpperLeg && bones.rightUpperLeg) {
-      bones.leftUpperLeg.rotation.x = Math.sin(time * 8) * 0.35 * walk;
+      bones.leftUpperLeg.rotation.x  =  Math.sin(time * 8) * 0.35 * walk;
       bones.rightUpperLeg.rotation.x = -Math.sin(time * 8) * 0.35 * walk;
     }
     // While she explains, her head and eyes turn toward the information; otherwise they follow the mouse
     const look = talk.amp;
     bones.head.rotation.y = ease(bones.head.rotation.y, dir * (0.15 + 0.3 * look) + mouse.x * 0.25 * (1 - look), 0.08);
-    bones.head.rotation.x = ease(bones.head.rotation.x, mouse.y * 0.2 * (1 - look) + Math.sin(time * 3) * 0.04 * look, 0.08);
+    bones.head.rotation.x = ease(bones.head.rotation.x, mouse.y * 0.2 * (1 - look) + Math.sin(time * 3) * 0.04 * look + (portrait ? 0.18 * look : 0), 0.08);   // on phones she looks down at the text
     bones.neck.rotation.y = ease(bones.neck.rotation.y, dir * 0.12 * look + mouse.x * 0.15 * (1 - look), 0.08);
     lookTarget.position.set(mouse.x * 4 * (1 - look) + dir * 5 * look, 1.6 - mouse.y * 2 * (1 - look), 8);
 

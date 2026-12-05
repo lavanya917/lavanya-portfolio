@@ -157,3 +157,37 @@ h3 { font-size: 1.25rem; margin-bottom: 6px; }
 .o3 { background: radial-gradient(circle, rgba(242, 201, 138, 0.2), rgba(242, 201, 138, 0) 68%); }
 .bg-layer { position: absolute; inset: 0; will-change: opacity; }
 .vbtn:disabled { opacity: 0.65; cursor: wait; }
+
+/* ===== 14. RESPONSIVE: laptops, tablets and phones (width AND height) ===== */
+.scene { min-height: 100vh; min-height: 100svh; }                    /* svh = the screen height without the phone's address bar */
+.content.wide { max-width: min(780px, 62vw); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.voice { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+@media (min-width: 1600px) { .content { max-width: 640px; } .content.wide { max-width: 860px; } }
+
+/* Phone or tablet held upright: the character stands in the TOP half, the text sits in the bottom half */
+@media (max-width: 899px) and (orientation: portrait) {
+  .scene { align-items: flex-end; justify-content: center; padding: 50vh 14px 28px; padding-top: 50svh; }
+  .content, .content.wide { width: 100%; max-width: 100%; background: rgba(14, 11, 52, 0.86); border: 1px solid var(--line); border-radius: 24px; padding: 22px 20px; }
+  #home .content { background: none; border: 0; padding: 0; text-align: center; }
+  #home .actions { justify-content: center; }
+  h1 { font-size: clamp(2.6rem, 13vw, 4.2rem); }
+  h2 { font-size: clamp(1.9rem, 9vw, 2.8rem); margin-bottom: 14px; }
+  .lead { font-size: 0.95rem; margin: 10px 0 20px; }
+  .links { flex-direction: column; align-items: stretch; }
+  .links .float-btn { display: block; text-align: center; }
+  .voice { right: 12px; left: 12px; justify-content: center; }
+}
+
+/* Short screens (small laptops, phones on their side): tighter spacing so everything fits */
+@media (max-height: 560px) {
+  .scene { padding-top: 76px; padding-bottom: 28px; }
+  h1 { font-size: clamp(2rem, 11vh, 3.8rem); }
+  h2 { font-size: clamp(1.6rem, 8vh, 2.6rem); margin-bottom: 10px; }
+  .lead { font-size: 0.9rem; margin: 8px 0 14px; }
+  .sub { margin-top: 8px; }
+  .content p { margin-bottom: 8px; }
+  .float-btn { padding: 11px 22px; }
+  .glass { padding: 16px 20px; }
+  .areas li, .facts div { padding: 8px 14px; }
+}
